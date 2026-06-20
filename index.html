@@ -45,10 +45,42 @@
     </div>
 
     <div id="overlay" class="overlay hidden">
-      <div class="overlay-box">
+      <!-- Vista: Game Over -->
+      <div class="overlay-box" id="view-gameover">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
         <button id="restart-btn">Reiniciar</button>
+      </div>
+
+      <!-- Vista: Menú de pausa -->
+      <div class="overlay-box pause-menu hidden" id="view-pause">
+        <p class="pause-title">PAUSA</p>
+        <div class="pause-menu-buttons">
+          <button class="pause-btn" id="btn-resume">Reanudar</button>
+          <button class="pause-btn" id="btn-restart">Reiniciar</button>
+          <button class="pause-btn" id="btn-controls">Ver controles</button>
+          <div class="level-selector">
+            <span class="level-selector-label">Nivel inicial</span>
+            <div class="level-selector-controls">
+              <button class="level-btn" id="btn-level-dec">−</button>
+              <span class="level-value" id="start-level-display">1</span>
+              <button class="level-btn" id="btn-level-inc">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vista: Controles (sub-vista) -->
+      <div class="overlay-box pause-controls hidden" id="view-controls">
+        <p class="pause-title">CONTROLES</p>
+        <ul class="pause-controls-list">
+          <li><kbd>←</kbd><kbd>→</kbd> mover</li>
+          <li><kbd>↑</kbd> rotar</li>
+          <li><kbd>↓</kbd> bajar</li>
+          <li><kbd>Space</kbd> caída rápida</li>
+          <li><kbd>P</kbd> / <kbd>Esc</kbd> pausa</li>
+        </ul>
+        <button class="pause-btn" id="btn-back">← Volver</button>
       </div>
     </div>
   </div>

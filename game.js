@@ -40,7 +40,26 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 
+// Pause menu elements
+const viewGameover = document.getElementById('view-gameover');
+const viewPause = document.getElementById('view-pause');
+const viewControls = document.getElementById('view-controls');
+const btnResume = document.getElementById('btn-resume');
+const btnRestart = document.getElementById('btn-restart');
+const btnControls = document.getElementById('btn-controls');
+const btnBack = document.getElementById('btn-back');
+const btnLevelDec = document.getElementById('btn-level-dec');
+const btnLevelInc = document.getElementById('btn-level-inc');
+const startLevelDisplay = document.getElementById('start-level-display');
+
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+
+// Nivel inicial para la próxima partida (1-20)
+let startLevel = 1;
+
+function updateStartLevelDisplay() {
+  startLevelDisplay.textContent = startLevel;
+}
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -106,7 +125,7 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.floor(lines / 10) + 1;
+    level = Math.max(startLevel, Math.floor(lines / 10) + 1);
     dropInterval = Math.max(100, 1000 - (level - 1) * 90);
     updateHUD();
   }
@@ -223,20 +242,38 @@ function endGame() {
   cancelAnimationFrame(animId);
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
+  showOverlayView('view-gameover');
+}
+
+// Show overlay with a specific view active
+function showOverlayView(viewId) {
+  viewGameover.classList.add('hidden');
+  viewPause.classList.add('hidden');
+  viewControls.classList.add('hidden');
+  document.getElementById(viewId).classList.remove('hidden');
   overlay.classList.remove('hidden');
+}
+
+function openPauseMenu() {
+  cancelAnimationFrame(animId);
+  paused = true;
+  updateStartLevelDisplay();
+  showOverlayView('view-pause');
+}
+
+function resumeGame() {
+  paused = false;
+  overlay.classList.add('hidden');
+  lastTime = performance.now();
+  animId = requestAnimationFrame(loop);
 }
 
 function togglePause() {
   if (gameOver) return;
-  paused = !paused;
-  if (!paused) {
-    lastTime = performance.now();
-    loop(lastTime);
+  if (paused) {
+    resumeGame();
   } else {
-    cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+    openPauseMenu();
   }
 }
 
@@ -260,10 +297,10 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  level = startLevel;
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = Math.max(100, 1000 - (startLevel - 1) * 90);
   dropAccum = 0;
   lastTime = performance.now();
   next = randomPiece();
@@ -274,8 +311,17 @@ function init() {
   animId = requestAnimationFrame(loop);
 }
 
+// ---- Keyboard input ----
 document.addEventListener('keydown', e => {
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    // If in controls sub-view, Escape goes back to pause menu
+    if (paused && !viewControls.classList.contains('hidden')) {
+      showOverlayView('view-pause');
+      return;
+    }
+    togglePause();
+    return;
+  }
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
@@ -299,6 +345,36 @@ document.addEventListener('keydown', e => {
   updateHUD();
 });
 
+// ---- Pause menu button handlers ----
+btnResume.addEventListener('click', resumeGame);
+
+btnRestart.addEventListener('click', () => {
+  init();
+});
+
+btnControls.addEventListener('click', () => {
+  showOverlayView('view-controls');
+});
+
+btnBack.addEventListener('click', () => {
+  showOverlayView('view-pause');
+});
+
+btnLevelDec.addEventListener('click', () => {
+  if (startLevel > 1) {
+    startLevel--;
+    updateStartLevelDisplay();
+  }
+});
+
+btnLevelInc.addEventListener('click', () => {
+  if (startLevel < 20) {
+    startLevel++;
+    updateStartLevelDisplay();
+  }
+});
+
+// Game-over restart button
 restartBtn.addEventListener('click', init);
 
 init();
