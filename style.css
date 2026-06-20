@@ -81,6 +81,35 @@ body {
   border-radius: 4px;
 }
 
+/* ---- Selector de tema ---- */
+.skin-select {
+  appearance: none;
+  background: #22223a;
+  border: 1px solid #3a3a5a;
+  border-radius: 4px;
+  color: #7aa2f7;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 6px 10px;
+  cursor: pointer;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.skin-select:hover,
+.skin-select:focus {
+  border-color: #7aa2f7;
+  background: #2a2a4a;
+}
+
+.skin-select option {
+  background: #1a1a2e;
+  color: #e0e0e0;
+}
+
 /* ---- Controles ---- */
 .controls ul {
   list-style: none;
